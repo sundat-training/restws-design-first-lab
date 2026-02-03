@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  prism:
+    image: stoplight/prism:latest
+    container_name: design-first-prism
+    ports:
+      - "4010:4010"
+    volumes:
+      - ./openapi.yaml:/openapi.yaml:ro
+    command: mock -h 0.0.0.0 /openapi.yaml
+    restart: unless-stopped
+
+networks:
+  default:
+    name: design-first-network

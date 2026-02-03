@@ -1,0 +1,322 @@
+openapi: "3.1.0"
+info:
+  title: "Bookstore API"
+  description: "REST API für einen Online-Buchladen"
+  version: "1.0.0"
+
+servers:
+  - url: "http://localhost:4010"
+    description: "Mock Server"
+  - url: "http://localhost:8080"
+    description: "Generated Server"
+
+paths:
+  /books:
+    get:
+      summary: "Liste aller Bücher"
+      description: |
+        Gibt eine paginierte Liste aller Bücher zurück.
+        Optional filterbar nach Autor-ID.
+      tags:
+        - Books
+      parameters:
+        - name: page
+          in: query
+          description: "Seitennummer (1-basiert)"
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: limit
+          in: query
+          description: "Anzahl der Bücher pro Seite"
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+        - name: author_id
+          in: query
+          description: "Filter nach Autor-ID"
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Paginated Liste der Bücher"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Book"
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+
+    post:
+      summary: "Neues Buch erstellen"
+      tags:
+        - Books
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookRequest"
+      responses:
+        "201":
+          description: "Buch erfolgreich erstellt"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "400":
+          description: "Ungültige Anfrage"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /books/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: "ID des Buchs"
+        schema:
+          type: integer
+          format: int64
+
+    get:
+      summary: "Einzelnes Buch abrufen"
+      tags:
+        - Books
+      responses:
+        "200":
+          description: "Buch gefunden"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "404":
+          description: "Buch nicht gefunden"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+    put:
+      summary: "Buch aktualisieren"
+      tags:
+        - Books
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Book"
+      responses:
+        "200":
+          description: "Buch aktualisiert"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "404":
+          description: "Buch nicht gefunden"
+
+    delete:
+      summary: "Buch löschen"
+      tags:
+        - Books
+      responses:
+        "204":
+          description: "Buch gelöscht"
+        "404":
+          description: "Buch nicht gefunden"
+
+  /authors:
+    get:
+      summary: "Liste aller Autoren"
+      tags:
+        - Authors
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+      responses:
+        "200":
+          description: "Liste der Autoren"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Author"
+                  meta:
+                    type: object
+
+    post:
+      summary: "Neuen Autor erstellen"
+      tags:
+        - Authors
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAuthorRequest"
+      responses:
+        "201":
+          description: "Autor erstellt"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Author"
+
+  /authors/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+
+    get:
+      summary: "Einzelner Autor mit Büchern"
+      tags:
+        - Authors
+      responses:
+        "200":
+          description: "Autor gefunden"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Author"
+        "404":
+          description: "Autor nicht gefunden"
+
+components:
+  schemas:
+    Book:
+      type: object
+      required:
+        - id
+        - title
+        - author_id
+        - price
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        author_id:
+          type: integer
+          format: int64
+        price:
+          type: number
+          minimum: 0
+        isbn:
+          type: string
+          pattern: "^(97(8|9))?\\d{9}(\\d|X)$"
+        published_at:
+          type: string
+          format: date
+
+    CreateBookRequest:
+      type: object
+      required:
+        - title
+        - author_id
+        - price
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        author_id:
+          type: integer
+          format: int64
+        price:
+          type: number
+          minimum: 0
+        isbn:
+          type: string
+          pattern: "^(97(8|9))?\\d{9}(\\d|X)$"
+        published_at:
+          type: string
+          format: date
+
+    Author:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        biography:
+          type: string
+          maxLength: 5000
+
+    CreateAuthorRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        birth_date:
+          type: string
+          format: date
+        biography:
+          type: string
+          maxLength: 5000
+
+    Error:
+      type: object
+      required:
+        - error
+        - message
+        - status
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        status:
+          type: integer
+          format: int32
+        timestamp:
+          type: string
+          format: date-time

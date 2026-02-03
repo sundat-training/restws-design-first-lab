@@ -1,0 +1,53 @@
+rules:
+  # Operation ID muss in PascalCase sein
+  operation-id-naming-convention:
+    message: "Operation ID must be in PascalCase"
+    given: $.paths.*.*.operationId
+    then:
+      function: casing
+      functionOptions:
+        type: pascal
+
+  # Pfade müssen kebab-case sein
+  path-kebab-case:
+    message: "Path must be in kebab-case"
+    given: $.paths[*]
+    then:
+      function: pattern
+      functionOptions:
+        match: "^/([a-z0-9]+-)*[a-z0-9]+(/[a-z0-9]+-)*[a-z0-9]+)*$"
+
+  # Jede Operation muss eine description haben
+  required-description:
+    message: "Operation must have a description"
+    given: $.paths.*.*
+    then:
+      function: truthy
+      field: description
+
+  # Integer sollten int32 oder int64 format haben
+  integer-format:
+    message: "Integer should use int32 or int64 format"
+    given: $.components.schemas..properties[*]
+    then:
+      function: schema
+      functionOptions:
+        validateSchema: true
+
+  # Pflichtfelder müssen markiert sein
+  required-properties:
+    message: "Property '{{error}}' is required"
+    given: $.components.schemas..properties[*]
+    then:
+      function: schema
+      functionOptions:
+        validateSchema: true
+
+  # Keine HTTP Basic Auth
+  no-http-basic:
+    message: "Do not use HTTP basic authentication"
+    given: $.components.securitySchemes[*]
+    then:
+      function: schema
+      functionOptions:
+        validateSchema: true

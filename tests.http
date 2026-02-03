@@ -1,0 +1,134 @@
+# Design-First Lab Tests
+# Starte zuerst: docker compose -f docker-compose.prism.yml up -d
+
+# ============================================
+# BOOKS
+# ============================================
+
+# GET alle Bücher
+GET http://localhost:4010/books
+
+###
+
+# GET Bücher mit Pagination
+GET http://localhost:4010/books?page=1&limit=5
+
+###
+
+# GET Bücher mit Filter (author_id)
+GET http://localhost:4010/books?author_id=1
+
+###
+
+# POST neues Buch
+POST http://localhost:4010/books
+Content-Type: application/json
+
+{
+  "title": "Der Grüffelo",
+  "author_id": 1,
+  "price": 12.99,
+  "isbn": "978-3-8368-1234-5"
+}
+
+###
+
+# GET einzelnes Buch
+GET http://localhost:4010/books/1
+
+###
+
+# GET nicht-existierendes Buch (404)
+GET http://localhost:4010/books/999
+
+###
+
+# PUT Buch aktualisieren
+PUT http://localhost:4010/books/1
+Content-Type: application/json
+
+{
+  "price": 15.99,
+  "title": "Der Grüffelo (Neuauflage)"
+}
+
+###
+
+# DELETE Buch
+DELETE http://localhost:4010/books/1
+
+###
+
+# DELETE nicht-existierendes Buch (404)
+DELETE http://localhost:4010/books/999
+
+###
+
+# ============================================
+# AUTHORS
+# ============================================
+
+# GET alle Autoren
+GET http://localhost:4010/authors
+
+###
+
+# GET Autoren mit Pagination
+GET http://localhost:4010/authors?page=1&limit=10
+
+###
+
+# POST neuen Autor
+POST http://localhost:4010/authors
+Content-Type: application/json
+
+{
+  "name": "Julia Donaldson",
+  "birth_date": "1948-09-16",
+  "biography": "Julia Donaldson ist eine britische Autorin."
+}
+
+###
+
+# GET einzelner Autor
+GET http://localhost:4010/authors/1
+
+###
+
+# GET nicht-existierender Autor (404)
+GET http://localhost:4010/authors/999
+
+###
+
+# ============================================
+# VALIDATION ERRORS
+# ============================================
+
+# POST Buch ohne Pflichtfelder (400)
+POST http://localhost:4010/books
+Content-Type: application/json
+
+{}
+
+###
+
+# POST Buch mit ungültigem ISBN (400)
+POST http://localhost:4010/books
+Content-Type: application/json
+
+{
+  "title": "Test Buch",
+  "author_id": 1,
+  "price": 19.99,
+  "isbn": "invalid-isbn"
+}
+
+###
+
+# POST Autor ohne Name (400)
+POST http://localhost:4010/authors
+Content-Type: application/json
+
+{
+  "birth_date": "1948-09-16"
+}
